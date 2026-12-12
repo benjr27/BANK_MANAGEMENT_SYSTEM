@@ -1,4 +1,3 @@
-import java.util.ArrayList;
 import java.util.Scanner;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -10,7 +9,8 @@ public class Main {
     public static void main(String[] args) {
 
         Account[] accounts = new Account[10];
-        ArrayList<Transaction> transactions = new ArrayList<>();
+        TransactionHandler transactionHandler = new TransactionHandler();
+        transactionHandler.loadTransactions();
 
         int count = FileHandler.loadAccounts(accounts);
         int choice = 0;
@@ -117,7 +117,13 @@ public class Main {
                         depositAccount.deposit(depositAmount);
 
                         if (depositAccount.getBalance() > oldBalance) {
-                            addTransaction(transactions, "Deposit", depositAmount);
+
+                            String date = LocalDateTime.now().format(
+                                    DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"));
+
+                            transactionHandler.addTransaction(
+                                    "Deposit", depositAmount, date, depositNumber);
+                            transactionHandler.saveTransactions();
                             FileHandler.updateAccounts(accounts, count);
                         }
 
@@ -144,7 +150,13 @@ public class Main {
                         withdrawAccount.withdraw(withdrawAmount);
 
                         if (withdrawAccount.getBalance() < oldBalance) {
-                            addTransaction(transactions, "Withdraw", withdrawAmount);
+
+                            String date = LocalDateTime.now().format(
+                                    DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"));
+
+                            transactionHandler.addTransaction(
+                                    "Withdraw", withdrawAmount, date, withdrawNumber);
+                            transactionHandler.saveTransactions();
                             FileHandler.updateAccounts(accounts, count);
                         }
 
@@ -162,11 +174,13 @@ public class Main {
                     Account balanceAccount = findAccount(accounts, count, balanceNumber);
 
                     if (balanceAccount != null) {
+
                         System.out.println("Account Holder: "
                                 + balanceAccount.getAccountHolderName());
 
                         System.out.println("Available Balance: "
                                 + balanceAccount.getBalance());
+
                     } else {
                         System.out.println("Account not found!");
                     }
@@ -175,7 +189,14 @@ public class Main {
 
                 case 7:
 
-                    displayTransactionHistory(transactions);
+                    System.out.print("Enter account number: ");
+                    int historyAccountNumber = sc.nextInt();
+
+                    if (findAccount(accounts, count, historyAccountNumber) != null) {
+                        transactionHandler.displayTransactionHistory(historyAccountNumber);
+                    } else {
+                        System.out.println("Account not found!");
+                    }
 
                     break;
 
@@ -193,8 +214,10 @@ public class Main {
             }
 
             if (choice != 8) {
+
                 try {
                     Thread.sleep(2000);
+
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;
@@ -205,7 +228,8 @@ public class Main {
         sc.close();
     }
 
-    public static Account findAccount(Account[] accounts, int count, int accountNumber) {
+    public static Account findAccount(
+            Account[] accounts, int count, int accountNumber) {
 
         for (int i = 0; i < count; i++) {
 
@@ -215,49 +239,5 @@ public class Main {
         }
 
         return null;
-    }
-
-    public static void addTransaction(
-            ArrayList<Transaction> transactions,
-            String type,
-            double amount) {
-
-        LocalDateTime now = LocalDateTime.now();
-
-        DateTimeFormatter formatter =
-                DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
-
-        String date = now.format(formatter);
-
-        Transaction transaction = new Transaction(type, amount, date);
-
-        transactions.add(transaction);
-
-        System.out.println("Transaction recorded successfully!");
-    }
-
-    public static void displayTransactionHistory(
-            ArrayList<Transaction> transactions) {
-
-        if (transactions.isEmpty()) {
-            System.out.println("No transactions available!");
-            return;
-        }
-
-        System.out.println("\n===== TRANSACTION HISTORY =====");
-
-        for (int i = 0; i < transactions.size(); i++) {
-
-            System.out.println("\nTransaction " + (i + 1));
-
-            System.out.println("Type: "
-                    + transactions.get(i).getType());
-
-            System.out.println("Amount: "
-                    + transactions.get(i).getAmount());
-
-            System.out.println("Date: "
-                    + transactions.get(i).getDate());
-        }
     }
 }
