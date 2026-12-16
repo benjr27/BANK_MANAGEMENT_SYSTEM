@@ -1,6 +1,0 @@
-/**
- * BufferedReader
- */
-public class BufferedReader {
-
-}
