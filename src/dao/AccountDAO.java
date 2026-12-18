@@ -1,3 +1,5 @@
+package dao;
+
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.sql.Connection;
@@ -6,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Properties;
+import model.Account;
 
 public class AccountDAO {
 
@@ -31,7 +34,7 @@ public class AccountDAO {
     }
 
     // Create account
-    public void addAccount(int accountNumber, String name, double balance) {
+    public void addAccount(Account account) {
 
         String sql = "INSERT INTO accounts "
                 + "(account_number, account_holder_name, balance) VALUES (?, ?, ?)";
@@ -39,9 +42,9 @@ public class AccountDAO {
         try (Connection connection = getConnection();
                 PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            ps.setInt(1, accountNumber);
-            ps.setString(2, name);
-            ps.setDouble(3, balance);
+            ps.setInt(1, account.getAccountNumber());
+            ps.setString(2, account.getAccountHolderName());
+            ps.setDouble(3, account.getBalance());
 
             int rows = ps.executeUpdate();
 

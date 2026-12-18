@@ -1,4 +1,9 @@
+package app;
+
 import java.util.Scanner;
+
+import dao.AccountDAO;
+import model.Account;
 
 public class Main {
 
@@ -38,19 +43,21 @@ public class Main {
 
                 case 1:
                     System.out.print("Enter account number: ");
-                    int accountNumber = sc.nextInt();
 
+                    if (!sc.hasNextInt()) {
+                        System.out.println("Invalid account number!");
+                        sc.nextLine();
+                        break;
+                    }
+
+                    int accountNumber = sc.nextInt();
                     sc.nextLine();
 
                     System.out.print("Enter account holder name: ");
                     String name = sc.nextLine().trim();
 
-                    if (accountNumber <= 0 || name.isEmpty()) {
-                        System.out.println("Invalid account number or name!");
-                        break;
-                    }
-
                     System.out.print("Enter initial balance: ");
+
                     if (!sc.hasNextDouble()) {
                         System.out.println("Invalid balance!");
                         sc.nextLine();
@@ -59,12 +66,14 @@ public class Main {
 
                     double balance = sc.nextDouble();
 
-                    if (balance < 0) {
-                        System.out.println("Balance cannot be negative!");
-                        break;
+                    try {
+                        Account account = new Account(accountNumber, name, balance);
+                        accountDAO.addAccount(account);
+
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Account creation failed: " + e.getMessage());
                     }
 
-                    accountDAO.addAccount(accountNumber, name, balance);
                     break;
 
                 case 2:
@@ -73,16 +82,42 @@ public class Main {
 
                 case 3:
                     System.out.print("Enter account number: ");
+
+                    if (!sc.hasNextInt()) {
+                        System.out.println("Invalid account number!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     int searchNumber = sc.nextInt();
+
+                    if (searchNumber <= 0) {
+                        System.out.println("Invalid account number!");
+                        break;
+                    }
 
                     accountDAO.searchAccount(searchNumber);
                     break;
 
                 case 4:
                     System.out.print("Enter account number: ");
+
+                    if (!sc.hasNextInt()) {
+                        System.out.println("Invalid account number!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     int depositNumber = sc.nextInt();
 
                     System.out.print("Enter amount to deposit: ");
+
+                    if (!sc.hasNextDouble()) {
+                        System.out.println("Invalid deposit amount!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     double depositAmount = sc.nextDouble();
 
                     if (depositNumber <= 0 || depositAmount <= 0) {
@@ -95,9 +130,23 @@ public class Main {
 
                 case 5:
                     System.out.print("Enter account number: ");
+
+                    if (!sc.hasNextInt()) {
+                        System.out.println("Invalid account number!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     int withdrawNumber = sc.nextInt();
 
                     System.out.print("Enter amount to withdraw: ");
+
+                    if (!sc.hasNextDouble()) {
+                        System.out.println("Invalid withdrawal amount!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     double withdrawAmount = sc.nextDouble();
 
                     if (withdrawNumber <= 0 || withdrawAmount <= 0) {
@@ -110,13 +159,32 @@ public class Main {
 
                 case 6:
                     System.out.print("Enter account number: ");
+
+                    if (!sc.hasNextInt()) {
+                        System.out.println("Invalid account number!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     int balanceNumber = sc.nextInt();
+
+                    if (balanceNumber <= 0) {
+                        System.out.println("Invalid account number!");
+                        break;
+                    }
 
                     accountDAO.checkBalance(balanceNumber);
                     break;
 
                 case 7:
                     System.out.print("Enter account number to delete: ");
+
+                    if (!sc.hasNextInt()) {
+                        System.out.println("Invalid account number!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     int deleteNumber = sc.nextInt();
 
                     if (deleteNumber <= 0) {
@@ -125,6 +193,13 @@ public class Main {
                     }
 
                     System.out.print("Are you sure you want to delete this account? (1 = Yes, 2 = No): ");
+
+                    if (!sc.hasNextInt()) {
+                        System.out.println("Invalid confirmation!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     int confirmation = sc.nextInt();
 
                     if (confirmation == 1) {
@@ -132,6 +207,7 @@ public class Main {
                     } else {
                         System.out.println("Account deletion cancelled.");
                     }
+
                     break;
 
                 case 8:
