@@ -9,7 +9,7 @@ public class Main {
         int choice = 0;
         AccountDAO accountDAO = new AccountDAO();
 
-        while (choice != 7) {
+        while (choice != 8) {
 
             System.out.println("\n================================");
             System.out.println("       BANK MANAGEMENT SYSTEM");
@@ -20,10 +20,11 @@ public class Main {
             System.out.println("4. Deposit Money");
             System.out.println("5. Withdraw Money");
             System.out.println("6. Check Balance");
-            System.out.println("7. Exit");
+            System.out.println("7. Delete Account");
+            System.out.println("8. Exit");
             System.out.println("================================");
 
-            System.out.print("Select an option (1-7): ");
+            System.out.print("Select an option (1-8): ");
 
             if (!sc.hasNextInt()) {
                 System.out.println("Invalid input! Enter a number.");
@@ -44,16 +45,22 @@ public class Main {
                     System.out.print("Enter account holder name: ");
                     String name = sc.nextLine().trim();
 
-                    if (name.isEmpty()) {
-                        System.out.println("Name cannot be empty!");
+                    if (accountNumber <= 0 || name.isEmpty()) {
+                        System.out.println("Invalid account number or name!");
                         break;
                     }
 
                     System.out.print("Enter initial balance: ");
+                    if (!sc.hasNextDouble()) {
+                        System.out.println("Invalid balance!");
+                        sc.nextLine();
+                        break;
+                    }
+
                     double balance = sc.nextDouble();
 
-                    if (accountNumber <= 0 || balance < 0) {
-                        System.out.println("Invalid account number or balance!");
+                    if (balance < 0) {
+                        System.out.println("Balance cannot be negative!");
                         break;
                     }
 
@@ -79,7 +86,7 @@ public class Main {
                     double depositAmount = sc.nextDouble();
 
                     if (depositNumber <= 0 || depositAmount <= 0) {
-                        System.out.println("Enter valid account number and amount!");
+                        System.out.println("Enter a valid account number and amount!");
                         break;
                     }
 
@@ -94,7 +101,7 @@ public class Main {
                     double withdrawAmount = sc.nextDouble();
 
                     if (withdrawNumber <= 0 || withdrawAmount <= 0) {
-                        System.out.println("Enter valid account number and amount!");
+                        System.out.println("Enter a valid account number and amount!");
                         break;
                     }
 
@@ -109,11 +116,30 @@ public class Main {
                     break;
 
                 case 7:
+                    System.out.print("Enter account number to delete: ");
+                    int deleteNumber = sc.nextInt();
+
+                    if (deleteNumber <= 0) {
+                        System.out.println("Invalid account number!");
+                        break;
+                    }
+
+                    System.out.print("Are you sure you want to delete this account? (1 = Yes, 2 = No): ");
+                    int confirmation = sc.nextInt();
+
+                    if (confirmation == 1) {
+                        accountDAO.deleteAccount(deleteNumber);
+                    } else {
+                        System.out.println("Account deletion cancelled.");
+                    }
+                    break;
+
+                case 8:
                     System.out.println("Thank you for using our banking system!");
                     break;
 
                 default:
-                    System.out.println("Invalid choice! Select between 1 and 7.");
+                    System.out.println("Invalid choice! Select between 1 and 8.");
                     break;
             }
         }

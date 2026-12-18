@@ -1,11 +1,10 @@
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.util.Properties;
 
 public class AccountDAO {
@@ -34,7 +33,8 @@ public class AccountDAO {
     // Create account
     public void addAccount(int accountNumber, String name, double balance) {
 
-        String sql = "INSERT INTO accounts (account_number, account_holder_name, balance) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO accounts "
+                + "(account_number, account_holder_name, balance) VALUES (?, ?, ?)";
 
         try (Connection connection = getConnection();
                 PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -50,14 +50,14 @@ public class AccountDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Error adding account: " + e.getMessage());
+            System.out.println("Error creating account: " + e.getMessage());
         }
     }
 
     // Display all accounts
     public void displayAllAccounts() {
 
-        String sql = "SELECT * FROM accounts";
+        String sql = "SELECT account_number, account_holder_name, balance FROM accounts";
 
         try (Connection connection = getConnection();
                 PreparedStatement ps = connection.prepareStatement(sql);
@@ -67,14 +67,10 @@ public class AccountDAO {
 
             while (rs.next()) {
 
-                int number = rs.getInt("account_number");
-                String name = rs.getString("account_holder_name");
-                double balance = rs.getDouble("balance");
-
                 System.out.println("\n------------------------");
-                System.out.println("Account Number: " + number);
-                System.out.println("Account Holder: " + name);
-                System.out.println("Balance: " + balance);
+                System.out.println("Account Number: " + rs.getInt("account_number"));
+                System.out.println("Account Holder: " + rs.getString("account_holder_name"));
+                System.out.printf("Balance: %.2f%n", rs.getDouble("balance"));
                 System.out.println("------------------------");
 
                 found = true;
@@ -89,62 +85,11 @@ public class AccountDAO {
         }
     }
 
-    // Update account balance
-    public void updateBalance(int accountNumber, double newBalance) {
-
-        if (newBalance < 0) {
-            System.out.println("Balance cannot be negative!");
-            return;
-        }
-
-        String sql = "UPDATE accounts SET balance = ? WHERE account_number = ?";
-
-        try (Connection connection = getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setDouble(1, newBalance);
-            ps.setInt(2, accountNumber);
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-                System.out.println("Balance updated successfully!");
-            } else {
-                System.out.println("Account not found!");
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error updating balance: " + e.getMessage());
-        }
-    }
-
-    // Delete account
-    public void deleteAccount(int accountNumber) {
-
-        String sql = "DELETE FROM accounts WHERE account_number = ?";
-
-        try (Connection connection = getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setInt(1, accountNumber);
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-                System.out.println("Account deleted successfully!");
-            } else {
-                System.out.println("Account not found!");
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Error deleting account: " + e.getMessage());
-        }
-    }
-
     // Search account
     public void searchAccount(int accountNumber) {
 
-        String sql = "SELECT * FROM accounts WHERE account_number = ?";
+        String sql = "SELECT account_number, account_holder_name, balance "
+                + "FROM accounts WHERE account_number = ?";
 
         try (Connection connection = getConnection();
                 PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -154,17 +99,7 @@ public class AccountDAO {
             try (ResultSet rs = ps.executeQuery()) {
 
                 if (rs.next()) {
-
-                    int number = rs.getInt("account_number");
-                    String name = rs.getString("account_holder_name");
-                    double balance = rs.getDouble("balance");
-
-                    System.out.println("\n------------------------");
-                    System.out.println("Account Number: " + number);
-                    System.out.println("Account Holder: " + name);
-                    System.out.println("Balance: " + balance);
-                    System.out.println("------------------------");
-
+                    displayAccountDetails(rs);
                 } else {
                     System.out.println("Account not found!");
                 }
@@ -173,6 +108,16 @@ public class AccountDAO {
         } catch (SQLException e) {
             System.out.println("Error searching account: " + e.getMessage());
         }
+    }
+
+    // Display account details
+    private void displayAccountDetails(ResultSet rs) throws SQLException {
+
+        System.out.println("\n------------------------");
+        System.out.println("Account Number: " + rs.getInt("account_number"));
+        System.out.println("Account Holder: " + rs.getString("account_holder_name"));
+        System.out.printf("Balance: %.2f%n", rs.getDouble("balance"));
+        System.out.println("------------------------");
     }
 
     // Deposit money
@@ -200,7 +145,7 @@ public class AccountDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Error depositing amount: " + e.getMessage());
+            System.out.println("Error depositing money: " + e.getMessage());
         }
     }
 
@@ -228,7 +173,7 @@ public class AccountDAO {
                 System.out.println("Withdrawal successful!");
             } else {
 
-                String query = "SELECT balance FROM accounts WHERE account_number = ?";
+                String query = "SELECT account_number FROM accounts WHERE account_number = ?";
 
                 try (PreparedStatement ps1 = connection.prepareStatement(query)) {
 
@@ -246,7 +191,7 @@ public class AccountDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Error withdrawing amount: " + e.getMessage());
+            System.out.println("Error withdrawing money: " + e.getMessage());
         }
     }
 
@@ -264,17 +209,7 @@ public class AccountDAO {
             try (ResultSet rs = ps.executeQuery()) {
 
                 if (rs.next()) {
-
-                    int number = rs.getInt("account_number");
-                    String name = rs.getString("account_holder_name");
-                    double balance = rs.getDouble("balance");
-
-                    System.out.println("\n------------------------");
-                    System.out.println("Account Number: " + number);
-                    System.out.println("Account Holder: " + name);
-                    System.out.println("Balance: " + balance);
-                    System.out.println("------------------------");
-
+                    displayAccountDetails(rs);
                 } else {
                     System.out.println("Account not found!");
                 }
@@ -282,6 +217,29 @@ public class AccountDAO {
 
         } catch (SQLException e) {
             System.out.println("Error checking balance: " + e.getMessage());
+        }
+    }
+
+    // Delete account
+    public void deleteAccount(int accountNumber) {
+
+        String sql = "DELETE FROM accounts WHERE account_number = ?";
+
+        try (Connection connection = getConnection();
+                PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, accountNumber);
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Account deleted successfully!");
+            } else {
+                System.out.println("Account not found!");
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error deleting account: " + e.getMessage());
         }
     }
 }
